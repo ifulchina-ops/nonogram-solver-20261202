@@ -1,1 +1,265 @@
-import{mkdirSync,readdirSync,readFileSync,writeFileSync}from 'node:fs';import{join}from 'node:path';const Mn=Math.min,Mx=Math.max;const I=process.env.MAKEFUN_INPUT_DIR??'/input';const O=process.env.MAKEFUN_OUTPUT_DIR??'/output';function bm(cu,L){const k=cu.length;const ba=[];let S=0;for(let j=0;j<k;j++){ba.push(S);S+=cu[j]+1}const dn=S;S+=1;const oF=new Int32Array(S).fill(-1);const oE=new Int32Array(S).fill(-1);const ac=new Uint8Array(S);for(let j=0;j<k;j++){const le=cu[j];for(let r=0;r<=le;r++){const s=ba[j]+r;if(r<le)oF[s]=ba[j]+r+1;if(r===0)oE[s]=s;if(r===le)oE[s]=j+1<k?ba[j+1]:dn}}oE[dn]=dn;ac[dn]=1;if(k>0)ac[ba[k-1]+cu[k-1]]=1;return{L,S,oF,oE,ac}}function ms(mL,xS){const n=(mL+1)*xS;return{bb:new Uint8Array(n),fw:new Float64Array(n),bw:new Float64Array(n),kF:new Uint8Array(mL),kE:new Uint8Array(mL),aa:new Int32Array(n),ao:new Int32Array(mL+2),sn:new Int32Array(xS),sp:0,}}function bl(m,cs,sc){const{L,S,oF,oE,ac}=m;const bb=sc.bb,aa=sc.aa,ao=sc.ao,sn=sc.sn;aa[0]=0;ao[0]=0;ao[1]=1;for(let i=0;i<L;i++){const c=cs[i],nx=(i+1)*S;sc.sp++;let nb=ao[i+1];for(let a=ao[i];a<ao[i+1];a++){const s=aa[a];let t=oF[s];if(t>=0&&c!==2&&sn[t]!==sc.sp){sn[t]=sc.sp;aa[nb++]=t}t=oE[s];if(t>=0&&c!==1&&sn[t]!==sc.sp){sn[t]=sc.sp;aa[nb++]=t}}ao[i+2]=nb;if(nb===ao[i+1])return false}let ay=false;for(let a=ao[L];a<ao[L+1];a++){const s=aa[a];bb[L*S+s]=ac[s]?1:0;if(ac[s])ay=true}if(!ay)return false;for(let i=L-1;i>=0;i--){const c=cs[i],cr=i*S,nx=(i+1)*S;for(let a=ao[i];a<ao[i+1];a++){const s=aa[a];let ok=0;let t=oF[s];if(t>=0&&c!==2&&bb[nx+t])ok=1;if(!ok){t=oE[s];if(t>=0&&c!==1&&bb[nx+t])ok=1}bb[cr+s]=ok}}for(let i=0;i<L;i++){const cr=i*S,nx=(i+1)*S;let cf=0,ce=0;for(let a=ao[i];a<ao[i+1];a++){const s=aa[a];if(!bb[cr+s])continue;let t=oF[s];if(t>=0&&bb[nx+t])cf=1;t=oE[s];if(t>=0&&bb[nx+t])ce=1;if(cf&&ce)break}sc.kF[i]=cf;sc.kE[i]=ce;if(!cf&&!ce)return false}return true}function ml(m,wF,wE,sc,ou){const{L,S,oF,oE,ac}=m;const fw=sc.fw,bw=sc.bw,aa=sc.aa,ao=sc.ao,sn=sc.sn;fw[0]=1;aa[0]=0;ao[0]=0;ao[1]=1;for(let i=0;i<L;i++){const cr=i*S,nx=(i+1)*S;sc.sp++;let nb=ao[i+1];let sm=0;for(let a=ao[i];a<ao[i+1];a++){const s=aa[a],v=fw[cr+s];let t=oF[s];if(t>=0&&wF[i]>0){if(sn[t]!==sc.sp){sn[t]=sc.sp;aa[nb++]=t;fw[nx+t]=0}fw[nx+t]+=v*wF[i]}t=oE[s];if(t>=0&&wE[i]>0){if(sn[t]!==sc.sp){sn[t]=sc.sp;aa[nb++]=t;fw[nx+t]=0}fw[nx+t]+=v*wE[i]}}ao[i+2]=nb;for(let a=ao[i+1];a<nb;a++)sm+=fw[nx+aa[a]];if(sm===0)return false;const iv=1/sm;for(let a=ao[i+1];a<nb;a++)fw[nx+aa[a]]*=iv}let to=0;for(let a=ao[L];a<ao[L+1];a++){const s=aa[a];bw[L*S+s]=ac[s]?1:0;if(ac[s])to+=fw[L*S+s]}if(to===0)return false;for(let i=L-1;i>=0;i--){const cr=i*S,nx=(i+1)*S;let sm=0;for(let a=ao[i];a<ao[i+1];a++){const s=aa[a];let v=0;let t=oF[s];if(t>=0)v+=wF[i]*bw[nx+t];t=oE[s];if(t>=0)v+=wE[i]*bw[nx+t];bw[cr+s]=v;sm+=v}if(sm===0){for(let a=ao[i];a<ao[i+1];a++)bw[cr+aa[a]]=1;continue}const iv=1/sm;for(let a=ao[i];a<ao[i+1];a++)bw[cr+aa[a]]*=iv}for(let i=0;i<L;i++){const cr=i*S,nx=(i+1)*S;let nf=0,ne=0;for(let a=ao[i];a<ao[i+1];a++){const s=aa[a],v=fw[cr+s];let t=oF[s];if(t>=0)nf+=v*wF[i]*bw[nx+t];t=oE[s];if(t>=0)ne+=v*wE[i]*bw[nx+t]}const d=nf+ne;ou[i]=d===0?.5:nf/d}return true}function mm(m,cF,cE,sc,fC,eC,p2){const{L,S,oF,oE,ac}=m;const fw=sc.fw,bw=sc.bw,aa=sc.aa,ao=sc.ao,sn=sc.sn;fw[0]=0;aa[0]=0;ao[0]=0;ao[1]=1;for(let i=0;i<L;i++){const cr=i*S,nx=(i+1)*S;sc.sp++;let nb=ao[i+1];for(let a=ao[i];a<ao[i+1];a++){const s=aa[a],v=fw[cr+s];let t=oF[s];if(t>=0){if(sn[t]!==sc.sp){sn[t]=sc.sp;aa[nb++]=t;fw[nx+t]=1e9}const nv=v+cF[i];if(nv<fw[nx+t])fw[nx+t]=nv}t=oE[s];if(t>=0){if(sn[t]!==sc.sp){sn[t]=sc.sp;aa[nb++]=t;fw[nx+t]=1e9}const nv=v+cE[i];if(nv<fw[nx+t])fw[nx+t]=nv}}ao[i+2]=nb}let tt=1e9;const last=L*S;let bs=-1;for(let a=ao[L];a<ao[L+1];a++){const s=aa[a];bw[last+s]=ac[s]?0:1e9;if(ac[s]&&fw[last+s]<tt){tt=fw[last+s];bs=s}}if(p2){let st=bs;for(let i=L-1;i>=0;i--){const cr=i*S;let fd=false;for(let a=ao[i];a<ao[i+1]&&!fd;a++){const ps=aa[a],fv=fw[cr+ps];if(oF[ps]===st&&fv+cF[i]===fw[(i+1)*S+st]){p2[i]=1;st=ps;fd=true}else if(oE[ps]===st&&fv+cE[i]===fw[(i+1)*S+st]){p2[i]=2;st=ps;fd=true}}if(!fd)p2[i]=2}return tt}for(let i=L-1;i>=0;i--){const cr=i*S,nx=(i+1)*S;for(let a=ao[i];a<ao[i+1];a++){const s=aa[a];let v=1e9;let t=oF[s];if(t>=0&&bw[nx+t]<1e9)v=Mn(v,bw[nx+t]+cF[i]);t=oE[s];if(t>=0&&bw[nx+t]<1e9)v=Mn(v,bw[nx+t]+cE[i]);bw[cr+s]=v}}for(let i=0;i<L;i++){const cr=i*S,nx=(i+1)*S;let bf=1e9,be=1e9;for(let a=ao[i];a<ao[i+1];a++){const s=aa[a],fv=fw[cr+s];let t=oF[s];if(t>=0&&bw[nx+t]<1e9)bf=Mn(bf,fv+bw[nx+t]+cF[i]);t=oE[s];if(t>=0&&bw[nx+t]<1e9)be=Mn(be,fv+bw[nx+t]+cE[i])}fC[i]=bf;eC[i]=be}return tt}function cl(m,cs,sc,cp){const{L,S,oF,oE,ac}=m;const fw=sc.fw,aa=sc.aa,ao=sc.ao,sn=sc.sn;fw[0]=1;aa[0]=0;ao[0]=0;ao[1]=1;for(let i=0;i<L;i++){const c=cs[i],cr=i*S,nx=(i+1)*S;sc.sp++;let nb=ao[i+1];for(let a=ao[i];a<ao[i+1];a++){const s=aa[a],v=fw[cr+s];let t=oF[s];if(t>=0&&c!==2){if(sn[t]!==sc.sp){sn[t]=sc.sp;aa[nb++]=t;fw[nx+t]=0}fw[nx+t]+=v;if(fw[nx+t]>cp)fw[nx+t]=cp}t=oE[s];if(t>=0&&c!==1){if(sn[t]!==sc.sp){sn[t]=sc.sp;aa[nb++]=t;fw[nx+t]=0}fw[nx+t]+=v;if(fw[nx+t]>cp)fw[nx+t]=cp}}ao[i+2]=nb}let to=0;for(let a=ao[L];a<ao[L+1];a++){const s=aa[a];if(ac[s])to+=fw[L*S+s]}return to>cp?cp:to}function eg(m,cs,sc,be,cp){const{L,S,oF,oE,ac}=m;if(!bl(m,cs,sc))return[];const bb=sc.bb;const ou=[];const cr=new Int8Array(L);const rc=(i,st)=>{if(ou.length>=cp)return;if(i===L){if(ac[st])ou.push(cr.slice());return}const c=cs[i];let tF=oF[st],tE=oE[st];const f1=tF>=0&&c!==2&&bb[(i+1)*S+tF];const e1=tE>=0&&c!==1&&bb[(i+1)*S+tE];if(f1&&e1){if(be[i]>=.5){cr[i]=1;rc(i+1,tF);if(ou.length<cp){cr[i]=2;rc(i+1,tE)}}else{cr[i]=2;rc(i+1,tE);if(ou.length<cp){cr[i]=1;rc(i+1,tF)}}}else if(f1){cr[i]=1;rc(i+1,tF)}else if(e1){cr[i]=2;rc(i+1,tE)}};rc(0,0);return ou}function mr(sd){let a=sd>>>0;return ()=>{a=(a+0x6d2b79f5)>>>0;let t=a;t=Math.imul(t ^(t>>>15),t | 1);t ^=t+Math.imul(t ^(t>>>7),t | 61);return ((t ^(t>>>14))>>>0)/4294967296}}class Sv{constructor(pz,bg){const z=this;z.W=pz.W;z.H=pz.H;z.rw=pz.rw;z.co=pz.co;z.rm=pz.rw.map((c)=>bm(c,pz.W));z.cm=pz.co.map((c)=>bm(c,pz.H));let xS=1;for(const m of z.rm)xS=Mx(xS,m.S);for(const m of z.cm)xS=Mx(xS,m.S);const ML=Mx(pz.W,pz.H);z.sc=ms(ML,xS);z.ln=new Int8Array(ML);z.wF=new Float64Array(ML);z.wE=new Float64Array(ML);z.mg=new Float64Array(ML);z.cF=new Float64Array(ML);z.cE=new Float64Array(ML);z.mF=new Float64Array(ML);z.mE=new Float64Array(ML);z.p2=new Int8Array(ML);z.bg=bg;z.wc=1/0;z.w=0;z.nd=0;z.nl=1/0;z.rg=mr(1);z.rz=false;const N=pz.W*pz.H;z.mR=new Float64Array(N).fill(.5);z.mG=new Float64Array(N).fill(.5);z.be=new Float64Array(N).fill(.5);z.gu=null;z.de=null;z.bs=new Int8Array(N);z.bu=N;z.ph=0;z.g0=null;z.in2=null;z.ls=null;z.l2=null;z.l3=null;z.sg=null;z.gv=0;z.sk=null;z.sr=0;z.fk=null;z.fn=0;z.iq=new Uint8Array(pz.W+pz.H);z.qu=[]}ch(m){const z=this;z.w+=m.L*m.S;if(z.w>z.bg||z.w>z.wc)throw 0}cn(n){const z=this;z.w+=n;if(z.w>z.bg||z.w>z.wc)throw 0}rl(g,iR,ix){const{W,H}=this;const ln=this.ln;if(iR){for(let x=0;x<W;x++)ln[x]=g[ix*W+x];return W}for(let y=0;y<H;y++)ln[y]=g[y*W+ix];return H}pr(g,sd){const z=this;const{W,H}=this;const iq=z.iq,q=z.qu;iq.fill(0);q.length=0;const push=(id)=>{if(!iq[id]){iq[id]=1;q.push(id)}};if(sd===null){for(let i=0;i<H+W;i++)push(i)}else for(const id of sd)push(id);for(let hd=0;hd<q.length;hd++){const id=q[hd];iq[id]=0;const iR=id<H;const ix=iR?id:id-H;const m=iR?z.rm[ix]:z.cm[ix];const L=z.rl(g,iR,ix);let uk=0;for(let i=0;i<L;i++)if(z.ln[i]===0)uk++;if(uk===0)continue;z.ch(m);if(!bl(m,z.ln,z.sc))return-1;for(let i=0;i<L;i++){if(z.ln[i]!==0)continue;const cf=z.sc.kF[i],ce=z.sc.kE[i];if(cf&&ce)continue;const nv=cf?1:2;if(iR){g[ix*W+i]=nv;push(H+i)}else{g[i*W+ix]=nv;push(i)}}}z.cn(g.length>>2);let uk=0;for(let i=0;i<g.length;i++)if(g[i]===0)uk++;if(uk<z.bu){z.bu=uk;z.bs=g.slice()}if(uk>0)return 0;return z.vf(g)?1:-1}vf(g){this.w+=g.length>>2;const{W,H}=this;const sm=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);for(let y=0;y<H;y++){const rn=[];let ru=0;for(let x=0;x<W;x++){if(g[y*W+x]===1)ru++;else if(ru>0){rn.push(ru);ru=0}}if(ru>0)rn.push(ru);if(!sm(rn,this.rw[y]))return false}for(let x=0;x<W;x++){const rn=[];let ru=0;for(let y=0;y<H;y++){if(g[y*W+x]===1)ru++;else if(ru>0){rn.push(ru);ru=0}}if(ru>0)rn.push(ru);if(!sm(rn,this.co[x]))return false}return true}bp(g,rn,da=.65){const z=this;const{W,H}=this;const mR=z.mR,mG=z.mG,be=z.be;const N=W*H;let bB=null,bC=1/0;const uB=()=>{z.cn(N>>2);for(let i=0;i<N;i++){if(g[i]===1)be[i]=1;else if(g[i]===2)be[i]=0;else{const a=mR[i]*mG[i],b=(1-mR[i])*(1-mG[i]);be[i]=a+b===0?.5:a/(a+b)}}};for(let r=0;r<rn;r++){let mH=0;for(let y=0;y<H;y++){const m=z.rm[y];for(let x=0;x<W;x++){const i=y*W+x,gv=g[i];if(gv===1){z.wF[x]=1;z.wE[x]=0}else if(gv===2){z.wF[x]=0;z.wE[x]=1}else{z.wF[x]=mG[i];z.wE[x]=1-mG[i]}}z.ch(m);if(!ml(m,z.wF,z.wE,z.sc,z.mg))return false;for(let x=0;x<W;x++){const i=y*W+x;if(g[i]!==0)continue;const p=z.mg[x],wf=z.wF[x],we=z.wE[x];const a=wf>0?p/wf:p,b=we>0?(1-p)/we:1-p;const nm=a+b===0?.5:a/(a+b);const nv=Mn(.999999,Mx(1e-6,da*nm+(1-da)*mR[i]));mH=Mx(mH,Math.abs(nv-mR[i]));mR[i]=nv}}for(let x=0;x<W;x++){const m=z.cm[x];for(let y=0;y<H;y++){const i=y*W+x,gv=g[i];if(gv===1){z.wF[y]=1;z.wE[y]=0}else if(gv===2){z.wF[y]=0;z.wE[y]=1}else{z.wF[y]=mR[i];z.wE[y]=1-mR[i]}}z.ch(m);if(!ml(m,z.wF,z.wE,z.sc,z.mg))return false;for(let y=0;y<H;y++){const i=y*W+x;if(g[i]!==0)continue;const p=z.mg[y],wf=z.wF[y],we=z.wE[y];const a=wf>0?p/wf:p,b=we>0?(1-p)/we:1-p;const nm=a+b===0?.5:a/(a+b);const nv=Mn(.999999,Mx(1e-6,da*nm+(1-da)*mG[i]));mH=Mx(mH,Math.abs(nv-mG[i]));mG[i]=nv}}if((r+1)%8===0||r===rn-1){uB();const in2=new Int8Array(N);for(let i=0;i<N;i++)in2[i]=g[i]!==0?g[i]:(be[i]>=.5?1:2);const c=z.tc(in2);if(c<bC){bC=c;bB=be.slice()}if(bC===0)break}if(mH<8e-4&&r>24)break}if(bB!==null)be.set(bB);else uB();return true}lC(m){const z=this;const L=m.L;for(let i=0;i<L;i++){z.cF[i]=z.ln[i]===1?0:1;z.cE[i]=z.ln[i]===2?0:1}return mm(m,z.cF,z.cE,z.sc,z.mF,z.mE)}lCs(g){const z=this;const{W,H}=this;const rC=new Int32Array(H),cC=new Int32Array(W);for(let y=0;y<H;y++){z.rl(g,true,y);z.ch(z.rm[y]);rC[y]=z.lC(z.rm[y])}for(let x=0;x<W;x++){z.rl(g,false,x);z.ch(z.cm[x]);cC[x]=z.lC(z.cm[x])}return{rC,cC}}tc(g){const z=this;const{W,H}=this;let c=0;for(let y=0;y<H;y++){z.rl(g,true,y);z.ch(z.rm[y]);c+=z.lC(z.rm[y])}for(let x=0;x<W;x++){z.rl(g,false,x);z.ch(z.cm[x]);c+=z.lC(z.cm[x])}return c}lS(iG,mI,sd){const z=this;const{W,H}=this;const rg=mr(sd);const g=iG.slice();const qF=new Array(W),qE=new Array(W);const rF=new Array(H),rE=new Array(H);let bs=g.slice();let bC=z.tc(g);let sl=0;let cy=0;const mmPass=(iR,sF,sE)=>{const n=iR?H:W,L=iR?W:H;for(let ix=0;ix<n;ix++){z.rl(g,iR,ix);for(let i=0;i<L;i++){z.cF[i]=z.ln[i]===1?0:1;z.cE[i]=z.ln[i]===2?0:1}const m=iR?z.rm[ix]:z.cm[ix];z.ch(m);mm(m,z.cF,z.cE,z.sc,z.mF,z.mE);sF[ix]=z.mF.slice(0,L);sE[ix]=z.mE.slice(0,L)}};const bplPass=(iR,sF,sE)=>{const n=iR?H:W,L=iR?W:H;for(let ix=0;ix<n;ix++){for(let i=0;i<L;i++){z.cF[i]=sF[i][ix];z.cE[i]=sE[i][ix]}const m=iR?z.rm[ix]:z.cm[ix];z.ch(m);mm(m,z.cF,z.cE,z.sc,z.mF,z.mE,z.p2);for(let i=0;i<L;i++){if(iR)g[ix*W+i]=z.p2[i];else g[i*W+ix]=z.p2[i]}}};for(let it=0;it<mI&&bC>0;it++){z.cn(W*H>>2);mmPass(false,qF,qE);bplPass(true,qF,qE);mmPass(true,rF,rE);bplPass(false,rF,rE);let c=0;for(let y=0;y<H;y++){z.rl(g,true,y);z.ch(z.rm[y]);c+=z.lC(z.rm[y])}if(c<bC){bC=c;bs=g.slice();sl=0;cy=0}else{sl++;if(sl>=2){if(++cy>7)break;g.set(bs);const n=1+((rg()*Mx(2,H/5))| 0);for(let i=0;i<n;i++){const y=(rg()*H)| 0;for(let x=0;x<W;x++){z.cF[x]=(rg()*4)| 0;z.cE[x]=(rg()*4)| 0}z.ch(z.rm[y]);mm(z.rm[y],z.cF,z.cE,z.sc,z.mF,z.mE,z.p2);for(let x=0;x<W;x++)g[y*W+x]=z.p2[x]}sl=0}}}return{g:bs,cost:bC}}mS(iG,mM,sd,fx,sa){const z=this;const{W,H}=this;const N=W*H;const rg=mr(sd);const g=iG.slice();const rC=new Int32Array(H),cC=new Int32Array(W);const rF=new Array(H),rE=new Array(H),fC=new Array(W),eC=new Array(W);const de=new Float64Array(N);const tb=new Int32Array(N);const rc=(iR,ix)=>{const m=iR?z.rm[ix]:z.cm[ix];const L=z.rl(g,iR,ix);for(let i=0;i<L;i++){z.cF[i]=z.ln[i]===1?0:1;z.cE[i]=z.ln[i]===2?0:1}z.ch(m);const to=mm(m,z.cF,z.cE,z.sc,z.mF,z.mE);if(iR){rC[ix]=to;rF[ix]=z.mF.slice(0,L);rE[ix]=z.mE.slice(0,L)}else{cC[ix]=to;fC[ix]=z.mF.slice(0,L);eC[ix]=z.mE.slice(0,L)}};const cD=(i)=>{const y=(i/W)| 0,x=i%W,v=g[i];const rd=(v===1?rE[y][x]:rF[y][x])-1-rC[y];const cd=(v===1?eC[x][y]:fC[x][y])-1-cC[x];return rd+cd};for(let y=0;y<H;y++)rc(true,y);for(let x=0;x<W;x++)rc(false,x);let tt=0;for(let y=0;y<H;y++)tt+=rC[y];for(let x=0;x<W;x++)tt+=cC[x];for(let i=0;i<N;i++)de[i]=cD(i);let bs=g.slice(),bC=tt,moves=0,sinceBest=0;const vR=[],vC=[];while(moves<mM&&bC>0){moves++;sinceBest++;vR.length=0;vC.length=0;for(let y=0;y<H;y++)if(rC[y]>0)vR.push(y);for(let x=0;x<W;x++)if(cC[x]>0)vC.push(x);if(vR.length===0&&vC.length===0)break;let ce=-1;if(sa){const T=2.2*Math.pow(0.05/2.2,(moves-1)/mM);if(rg()<0.7){if(vR.length>0&&(vC.length===0||rg()<.5))ce=vR[(rg()*vR.length)| 0]*W+((rg()*W)| 0);else ce=((rg()*H)| 0)*W+vC[(rg()*vC.length)| 0];if(fx[ce]!==0)continue;const d=de[ce];if(d>0&&rg()>=Math.exp(-d/T))continue}else{z.cn((vR.length*W+vC.length*H)>>1);let bd=1/0;for(const y of vR){const ba=y*W;for(let x=0;x<W;x++){const i=ba+x;if(fx[i]===0&&de[i]<bd){bd=de[i];ce=i}}}for(const x of vC){for(let y=0;y<H;y++){const i=y*W+x;if(fx[i]===0&&de[i]<bd){bd=de[i];ce=i}}}if(ce<0)continue}}else{if(rg()<.12){if(vR.length>0&&(vC.length===0||rg()<.5)){ce=vR[(rg()*vR.length)| 0]*W+((rg()*W)| 0)}else{ce=((rg()*H)| 0)*W+vC[(rg()*vC.length)| 0]}if(fx[ce]!==0)ce=-1}if(ce<0){z.cn((vR.length*W+vC.length*H)>>1);let bd=1/0;for(const y of vR){const ba=y*W;for(let x=0;x<W;x++){const i=ba+x;if(fx[i]!==0)continue;const d=de[i];if(tb[i]>moves&&tt+d>=bC)continue;if(d<bd){bd=d;ce=i}}}for(const x of vC){for(let y=0;y<H;y++){const i=y*W+x;if(fx[i]!==0)continue;const d=de[i];if(tb[i]>moves&&tt+d>=bC)continue;if(d<bd){bd=d;ce=i}}}if(ce<0)ce=vR.length?vR[(rg()*vR.length)| 0]*W+((rg()*W)| 0):((rg()*H)| 0)*W+vC[(rg()*vC.length)| 0]}}const y=(ce/W)| 0,x=ce%W;const oldR=rC[y],oldC=cC[x];g[ce]=g[ce]===1?2:1;if(!sa)tb[ce]=moves+7+((rg()*10)| 0);rc(true,y);rc(false,x);tt+=(rC[y]-oldR)+(cC[x]-oldC);for(let xx=0;xx<W;xx++)de[y*W+xx]=cD(y*W+xx);for(let yy=0;yy<H;yy++)de[yy*W+x]=cD(yy*W+x);if(tt<bC){bC=tt;bs=g.slice();sinceBest=0}if(!sa&&sinceBest>6000)break}return{g:bs,cost:bC}}fD(g){const z=this;const{W,H}=this;const de=new Float64Array(W*H);for(let y=0;y<H;y++){z.rl(g,true,y);for(let x=0;x<W;x++){z.cF[x]=z.ln[x]===1?0:1;z.cE[x]=z.ln[x]===2?0:1}z.ch(z.rm[y]);const to=mm(z.rm[y],z.cF,z.cE,z.sc,z.mF,z.mE);for(let x=0;x<W;x++)de[y*W+x]+=(g[y*W+x]===1?z.mE[x]:z.mF[x])-to}for(let x=0;x<W;x++){z.rl(g,false,x);for(let y=0;y<H;y++){z.cF[y]=z.ln[y]===1?0:1;z.cE[y]=z.ln[y]===2?0:1}z.ch(z.cm[x]);const to=mm(z.cm[x],z.cF,z.cE,z.sc,z.mF,z.mE);for(let y=0;y<H;y++)de[y*W+x]+=(g[y*W+x]===1?z.mE[y]:z.mF[y])-to}return de}lU(g){this.cn(g.length>>2);const{W,H}=this;const ru=new Int32Array(H),cu=new Int32Array(W);for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(g[y*W+x]===0){ru[y]++;cu[x]++}}return{ru,cu}}tr(g,ce,va){const z=this;z.cn(g.length>>3);const gg=g.slice();gg[ce]=va;const st=z.pr(gg,[(ce/z.W)| 0,z.H+(ce%z.W)]);return{g:gg,st}}pb(g,mX,bO){const z=this;z.cn(g.length*6);const{W,H}=this;const pS=bO?1:3;for(let pa=0;pa<pS;pa++){const cs=[];for(let i=0;i<g.length;i++)if(g[i]===0)cs.push(i);if(cs.length===0)return 0;cs.sort((a,b)=>{const ka=!bO&&z.de!==null?z.de[a]:Math.abs(z.be[a]-.5);const kb=!bO&&z.de!==null?z.de[b]:Math.abs(z.be[b]-.5);return ka-kb||a-b});let mv=false;let td=0;for(const ce of cs){if(td>=mX)break;if(g[ce]!==0)continue;td++;const a=z.tr(g,ce,1);if(a.st===1){g.set(a.g);return 1}const b=z.tr(g,ce,2);if(b.st===1&&a.st===-1){g.set(b.g);return 1}if(a.st===-1&&b.st===-1)return-1;if(a.st===-1){g.set(b.g);mv=true;continue}if(b.st===-1){g.set(a.g);mv=true;continue}if(bO)z.cn(g.length>>1);const sd=[];const seenR=new Set(),seenC=new Set();for(let i=0;i<g.length;i++){if(g[i]!==0)continue;if(a.g[i]!==0&&a.g[i]===b.g[i]){g[i]=a.g[i];const ry=(i/W)| 0,cx=i%W;if(!seenR.has(ry)){seenR.add(ry);sd.push(ry)}if(!seenC.has(cx)){seenC.add(cx);sd.push(H+cx)}}}if(sd.length>0){mv=true;const st=z.pr(g,sd);if(st!==0)return st}}if(!mv)break}return 0}pBr(g){const z=this;const{W,H}=this;const{ru,cu}=z.lU(g);const cd=[];for(let y=0;y<H;y++)if(ru[y]>0)cd.push({iR:true,ix:y,uk:ru[y]});for(let x=0;x<W;x++)if(cu[x]>0)cd.push({iR:false,ix:x,uk:cu[x]});cd.sort((a,b)=>a.uk-b.uk||(a.iR===b.iR?a.ix-b.ix:a.iR?-1:1));let bs=null;for(const c of cd.slice(0,14)){const m=c.iR?z.rm[c.ix]:z.cm[c.ix];z.rl(g,c.iR,c.ix);z.ch(m);const tt=cl(m,z.ln,z.sc,96);if(tt>1&&tt<=64&&(bs===null||tt<bs.tt)){bs={iR:c.iR,ix:c.ix,tt}}}if(bs===null)return null;const m=bs.iR?z.rm[bs.ix]:z.cm[bs.ix];z.rl(g,bs.iR,bs.ix);z.ch(m);z.mg.fill(1);const ps=eg(m,z.ln,z.sc,z.mg,72);if(ps.length<=1)return null;const sq=ps.map((p2,pi)=>{let s=0;for(let i=0;i<p2.length;i++){const ce=bs.iR?bs.ix*W+i:i*W+bs.ix;if(z.gu!==null)s+=p2[i]===z.gu[ce]?1:0;else{const b=Mn(.999,Mx(.001,z.be[ce]));s+=p2[i]===1?Math.log(b):Math.log(1-b)}}if(z.rz)s+=z.rg()*3;return{p2,s,pi}});sq.sort((a,b)=>b.s-a.s||a.pi-b.pi);return{iR:bs.iR,ix:bs.ix,ps:sq.map((x)=>x.p2)}}pC(g){const z=this;z.cn(g.length*4);let bC=-1,bK=1/0;const cd=[];for(let i=0;i<g.length;i++){if(g[i]!==0)continue;const ky=z.de!==null?z.de[i]:Math.abs(z.be[i]-.5);cd.push({i,ky});if(ky<bK){bK=ky;bC=i}}if(bC<0)return{ce:-1,od:[1,2]};if(z.rz&&cd.length>1){cd.sort((a,b)=>a.ky-b.ky||a.i-b.i);const top=cd.slice(0,Mn(6,cd.length));bC=top[(z.rg()*top.length)| 0].i}let od;if(z.gu!==null)od=z.gu[bC]===1?[1,2]:[2,1];else od=z.be[bC]>=.5?[1,2]:[2,1];if(z.rz&&z.rg()<.15)od=[od[1],od[0]];return{ce:bC,od}}dA(g,dp,sd){const z=this;z.cn(g.length>>3);if(++z.nd>z.nl)throw 1;const st=z.pr(g,sd);if(st===1)return g;if(st===-1)return null;if(z.gu===null&&dp<=2){if(!z.bp(g,dp===0?40:10))return null}if(dp<=2){const pst=z.pb(g,dp===0?50:dp===1?25:12);if(pst===1)return g;if(pst===-1)return null}const pb=z.pBr(g);const{W,H}=this;if(pb!==null){for(const p2 of pb.ps){const gg=g.slice();const seeds2=[];for(let i=0;i<p2.length;i++){if(pb.iR){gg[pb.ix*W+i]=p2[i];seeds2.push(H+i)}else{gg[i*W+pb.ix]=p2[i];seeds2.push(i)}}seeds2.push(pb.iR?pb.ix:H+pb.ix);const r=z.dA(gg,dp+1,seeds2);if(r!==null)return r}return null}const{ce,od}=z.pC(g);if(ce<0)return null;for(const v of od){const gg=g.slice();gg[ce]=v;const r=z.dA(gg,dp+1,[(ce/W)| 0,H+(ce%W)]);if(r!==null)return r}return null}dB(g,dp,sd){const z=this;z.cn(g.length>>3);if(++z.nd>z.nl)throw 1;const st=z.pr(g,sd);if(st===1)return g;if(st===-1)return null;if(dp>0&&dp%10===0){if(!z.bp(g,5))return null}if(dp<=1){const pst=z.pb(g,dp===0?40:20,true);if(pst===1)return g;if(pst===-1)return null}const{W,H}=this;const{ru,cu}=z.lU(g);const cd=[];for(let y=0;y<H;y++)if(ru[y]>0)cd.push({iR:true,ix:y,uk:ru[y]});for(let x=0;x<W;x++)if(cu[x]>0)cd.push({iR:false,ix:x,uk:cu[x]});if(cd.length===0)return null;cd.sort((a,b)=>a.uk-b.uk||(a.iR===b.iR?a.ix-b.ix:a.iR?-1:1));let bs=null;for(const c of cd.slice(0,24)){const m=c.iR?z.rm[c.ix]:z.cm[c.ix];z.rl(g,c.iR,c.ix);z.ch(m);const tt=cl(m,z.ln,z.sc,512);if(tt===0)return null;if(bs===null||tt<bs.tt)bs={iR:c.iR,ix:c.ix,tt}}const m=bs.iR?z.rm[bs.ix]:z.cm[bs.ix];z.rl(g,bs.iR,bs.ix);const lY=z.ln.slice(0,m.L);const be=new Float64Array(m.L);for(let i=0;i<m.L;i++){const ce=bs.iR?bs.ix*W+i:i*W+bs.ix;be[i]=z.be[ce];if(z.rz)be[i]=Mn(0.99,Mx(0.01,be[i]+(z.rg()-.5)*.5))}z.ch(m);const cp=z.ce?4096:(bs.tt<=200?220:64);const ps=eg(m,lY,z.sc,be,cp);if(ps.length===0)return null;for(const p2 of ps){const gg=g.slice();const seeds2=[];for(let i=0;i<p2.length;i++){if(bs.iR){gg[bs.ix*W+i]=p2[i];seeds2.push(H+i)}else{gg[i*W+bs.ix]=p2[i];seeds2.push(i)}}seeds2.push(bs.iR?bs.ix:H+bs.ix);const r=z.dB(gg,dp+1,seeds2);if(r!==null)return r}return null}se(sG,nL,wS,md,ky){const z=this;z.wc=wS===undefined?1/0:z.w+wS;let ou=null;let r0=0;if(ky!==undefined&&z.sk===ky)r0=z.sr;try{for(let r=r0;r<nL.length;r++){z.sk=ky;z.sr=r;z.nd=0;z.nl=nL[r];z.rz=r>0;z.ce=z.nl===1/0;z.rg=mr((z.sb ^ Math.imul(r+1,2654435769))>>>0);let cut=false;try{const res=md==='B'?z.dB(sG.slice(),0,null):z.dA(sG.slice(),0,null);if(res!==null&&z.vf(res)){ou=res;break}if(res===null&&z.nl===1/0)break}catch(e){if(e===0)cut=true;else if(e!==1)throw e}if(cut){if(z.w>=z.bg)break;z.sr=r+1;break}z.sr=r+1;if(z.w>=z.bg||z.w>=z.wc)break}}finally{z.wc=1/0}return ou}sO(){const z=this;let h=2166136261;const mix=(n)=>{h ^=n+1;h=Math.imul(h,16777619)};mix(z.W);mix(z.H);for(const c of z.rw)for(const n of c)mix(n);for(const c of z.co)for(const n of c)mix(n);return h>>>0}fS(g0,lG,md,sF,sT){const z=this;const{W,H}=this;const N=W*H;const ky=md+'/'+sF+'/'+z.gv;let start=sF;if(z.fk===ky)start=Mx(sF,z.fn);const{rC,cC}=z.lCs(lG);const od=[];for(let i=0;i<N;i++)if(g0[i]===0)od.push(i);od.sort((a,b)=>z.de[a]-z.de[b]||a-b);const targets=[0,150,500,1100,1800,2600,3400,N];const slices=[15e6,25e6,4e7,7e7,12e7,2e8,28e7,35e7];for(let t=start;t<Mn(sT,targets.length);t++){z.fk=ky;z.fn=t;const cg=lG.slice();const F=Mn(targets[t],od.length);for(let j=0;j<F;j++)cg[od[j]]=0;for(let y=0;y<H;y++)if(rC[y]>0){for(let x=0;x<W;x++)if(g0[y*W+x]===0)cg[y*W+x]=0}for(let x=0;x<W;x++)if(cC[x]>0){for(let y=0;y<H;y++)if(g0[y*W+x]===0)cg[y*W+x]=0}const res=z.se(cg,md==='B'?[200,800,3000,12000]:[300,1200,4000,15000],slices[t],md,ky+'/'+t);if(res!==null)return res;if(z.w>=z.bg)return null;z.fn=t+1}return null}rS(g0,gu,steps,md,slice){const z=this;const{W,H}=this;const{rC,cC}=z.lCs(gu);let freeR=new Set(),freeC=new Set();for(let y=0;y<H;y++)if(rC[y]>0)freeR.add(y);for(let x=0;x<W;x++)if(cC[x]>0)freeC.add(x);for(let st=1;st<steps;st++){const nR=new Set(freeR),nC=new Set(freeC);for(const y of freeR)for(let x=0;x<W;x++)if(z.de[y*W+x]<=4)nC.add(x);for(const x of freeC)for(let y=0;y<H;y++)if(z.de[y*W+x]<=4)nR.add(y);freeR=nR;freeC=nC}const cg=gu.slice();for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(g0[y*W+x]===0&&(freeR.has(y)||freeC.has(x)))cg[y*W+x]=0}return z.se(cg,[800,4000,16000],slice,md,'reg'+steps+md+z.gv)}rP(){const z=this;if(z.sg)return z.sg;const N=z.W*z.H;while(z.ph<14){if(z.w>=z.bg)break;let res=null;try{res=z.rPh(z.ph,N)}catch(e){if(e===0)break;throw e}if(res!==null){z.sg=res;return res}if(z.w>=z.bg)break;z.ph++}return z.bs}rPh(ph,N){const z=this;const g0=z.g0;if(ph===0){z.sb=z.sO();z.g0=new Int8Array(N);const st0=z.pr(z.g0,null);if(st0===1)return z.g0;if(st0===-1){z.ph=14;return null}z.mR.fill(.5);z.mG.fill(.5);z.bp(z.g0,N>2600?120:80);z.in2=new Int8Array(N);for(let i=0;i<N;i++)z.in2[i]=z.g0[i]!==0?z.g0[i]:(z.be[i]>=.5?1:2);const lI=N>2600?140:200;let ls=z.lS(z.in2,lI,(z.sb ^ 0x9e3779b9)>>>0);if(ls.cost===0&&z.vf(ls.g))return ls.g;const mc=z.mS(ls.g,4e4,(z.sb ^ 0x31cd)>>>0,z.g0,false);if(mc.cost<ls.cost)ls=mc;if(ls.cost===0&&z.vf(ls.g))return ls.g;z.ls=ls;z.gu=ls.g;z.de=z.fD(ls.g);z.gv++;return null}if(ph===1)return z.fS(g0,z.ls.g,'A',0,4);if(ph===2)return z.rS(g0,z.ls.g,2,'B',25e7);if(ph===3)return z.se(g0,[400,2000,8000],25e7,'B','p3');if(ph===4)return z.fS(g0,z.ls.g,'A',4,8);if(ph===5)return z.se(g0,[8000,30000],35e7,'B','p5');if(ph===6){const rg=mr((z.sb ^ 0x51ab)>>>0);const i2=z.in2.slice();for(let i=0;i<N;i++)if(g0[i]===0&&rg()<.25)i2[i]=i2[i]===1?2:1;let l2=z.lS(i2,N>2600?140:200,(z.sb ^ 0x1234)>>>0);const mc2=z.mS(l2.g,4e4,(z.sb ^ 0x77aa)>>>0,g0,false);if(mc2.cost<l2.cost)l2=mc2;if(l2.cost===0&&z.vf(l2.g))return l2.g;z.l2=l2;z.gu=l2.g;z.de=z.fD(l2.g);z.gv++;return null}if(ph===7)return z.fS(g0,z.l2.g,'A',0,8);if(ph===8)return z.fS(g0,z.l2.g,'B',3,8);if(ph===9){const rg=mr((z.sb ^ 0xbeef)>>>0);for(let i=0;i<N;i++){z.mR[i]=.2+rg()*.6;z.mG[i]=.2+rg()*.6}z.bp(g0,140,.5);const i3=new Int8Array(N);for(let i=0;i<N;i++)i3[i]=g0[i]!==0?g0[i]:(z.be[i]>=.5?1:2);let l3=z.lS(i3,N>2600?140:200,(z.sb ^ 0x77)>>>0);const mc3=z.mS(l3.g,4e4,(z.sb ^ 0x88)>>>0,g0,false);if(mc3.cost<l3.cost)l3=mc3;if(l3.cost===0&&z.vf(l3.g))return l3.g;z.l3=l3;if(l3.cost<z.ls.cost){z.ls=l3;z.gu=l3.g;z.de=z.fD(l3.g);z.gv++}return null}if(ph===10){if(z.l3&&z.l3.cost<=z.ls.cost){const r=z.rS(g0,z.l3.g,2,'B',4e8);if(r!==null)return r}return z.se(g0,[2000,10000,4e4],4e8,'B','p10')}if(ph===11){const sa=z.mS(z.ls.g,12e4,(z.sb ^ 0x5eed)>>>0,g0,true);if(sa.cost<z.ls.cost){z.ls=sa;if(sa.cost===0&&z.vf(sa.g))return sa.g;z.gu=sa.g;z.de=z.fD(sa.g);z.gv++}return null}if(ph===12){const r=z.fS(g0,z.ls.g,'A',2,8);if(r!==null)return r;return z.rS(g0,z.ls.g,2,'B',4e8)}return z.se(g0,[3000,15000,1/0],4e8,'B','p13')}}const TB=18e8;function p1(ar){if(ar<=900)return 25e6;if(ar<=2600)return 1e8;return 22e7}function pp(tx){const li=tx.split('\n').map((l)=>l.trim()).filter((l)=>l.length>0);const hd=li[0].split(/\s+/).map(Number);const W=hd[0],H=hd[1];const cu=(l)=>(l===undefined?[]:l.split(/\s+/).map(Number).filter((n)=>n>0));const rw=[],co=[];for(let y=0;y<H;y++)rw.push(cu(li[1+y]));for(let x=0;x<W;x++)co.push(cu(li[1+H+x]));return{W,H,rw,co}}function gt(pz,g){const ou=[];for(let y=0;y<pz.H;y++){let row='';for(let x=0;x<pz.W;x++)row+=g[y*pz.W+x]===1?'#':'.';ou.push(row)}return ou.join('\n')+'\n'}function ss(is){const an=new Map();const od=is.slice().sort((a,b)=>{const d=a.pz.W*a.pz.H-b.pz.W*b.pz.H;return d!==0?d:a.id<b.id?-1:1});const so=od.map((it)=>({it,solver:new Sv(it.pz,p1(it.pz.W*it.pz.H)),dn:false,}));const rR=(en)=>{let g;try{g=en.solver.rP()}catch{g=en.solver.bs}const ok=en.solver.vf(g);if(ok){an.set(en.it.id,g);en.dn=true}else if(!an.has(en.it.id))an.set(en.it.id,g);return ok};for(const en of so)rR(en);for(let rd=0;rd<5;rd++){const pd=so.filter((e)=>!e.dn);if(pd.length===0)break;let sx=0;for(const e of so)sx+=e.solver.w;const lo=TB-sx;if(lo<=0)break;const sh=Math.floor(lo/pd.length);if(sh<=0)break;for(const en of pd){en.solver.bg=en.solver.w+sh;rR(en)}}return an}const is=[];for(const id of readdirSync(I).sort()){let pz;try{pz=pp(readFileSync(join(I,id,'puzzle.txt'),'utf8'))}catch{continue}is.push({id,pz})}const an=ss(is);for(const it of is){const g=an.get(it.id)??new Int8Array(it.pz.W*it.pz.H);mkdirSync(join(O,it.id),{recursive:true});writeFileSync(join(O,it.id,'solution.txt'),gt(it.pz,g))}
+import{mkdirSync as MD,readdirSync as RD,readFileSync as RF,writeFileSync as WF,statSync as ST}from'node:fs';import{join as J}from'node:path';
+const PE=process.env,IN=PE.MAKEFUN_INPUT_DIR||'/input',OUT=PE.MAKEFUN_OUTPUT_DIR||'/output',M=Math;
+let wk=0,st=0;const FA=n=>new Float64Array(n),IA=n=>new Int32Array(n),U8=n=>new Uint8Array(n),I8=n=>new Int8Array(n),mn=Math.min,mxx=Math.max,F2=(n,f)=>{for(let i=0;i<n;i++)f(i)};const AL=U8(4096),AE=U8(4096),IN1=1e18,F=FA(30000),B=FA(30000),AC=IA(30000),AO=IA(4096),SN=IA(4096);
+const ps=t=>{const L=t.trim().split('\n').map(s=>s.trim().split(/\s+/).map(Number)),[W,H]=L[0],nm=a=>a.length==1&&a[0]==0?[]:a;const rc=(a,b)=>L.slice(a,b).map(nm);return{W,H,rows:rc(1,1+H),cols:rc(1+H,1+H+W)}};
+const au=c=>{const m=c.length,bs=[];let S=0;for(let j=0;j<m;j++){bs.push(S);S+=c[j]+1}const dn=S++;const oF=IA(S).fill(-1),oE=IA(S).fill(-1),ac=U8(S);for(let j=0;j<m;j++){const l=c[j];for(let r=0;r<=l;r++){const s=bs[j]+r;if(r<l)oF[s]=bs[j]+r+1;if(r==0)oE[s]=s;if(r==l)oE[s]=j+1<m?bs[j+1]:dn}}oE[dn]=dn;ac[dn]=1;if(m>0)ac[bs[m-1]+c[m-1]]=1;return{S,oF,oE,ac}}
+const fa=(A,n)=>{const{S,oF,oE}=A,act=[0],off=[0,1],sn=IA(S);for(let i=0;i<n;i++){for(let a=off[i];a<off[i+1];a++){const s=act[a];let t=oF[s];if(t>=0&&sn[t]!=i+1){sn[t]=i+1;act.push(t)}t=oE[s];if(t>=0&&sn[t]!=i+1){sn[t]=i+1;act.push(t)}}off.push(act.length)}let w=0;for(let i=0;i<n;i++)w+=off[i+1]-off[i];return{act:Int32Array.from(act),off:Int32Array.from(off),wk:w}}
+const dp=(A,n,md,wF,wE,o1,o2,bp)=>{const{S,oF,oE,ac,fa:f}=A;wk+=f.wk;const AC2=f.act,AO2=f.off;F[0]=md?0:1;
+for(let i=0;i<n;i++){const cu=i*S,nx=(i+1)*S;let sm=0;for(let a=AO2[i+1];a<AO2[i+2];a++)F[nx+AC2[a]]=md?IN1:0;const wf=wF[i],we=wE[i];
+for(let a=AO2[i];a<AO2[i+1];a++){const s=AC2[a],v=F[cu+s];let t=oF[s];
+if(md){if(t>=0){const nv=v+wf;if(nv<F[nx+t])F[nx+t]=nv}t=oE[s];if(t>=0){const nv=v+we;if(nv<F[nx+t])F[nx+t]=nv}}
+else{if(!v)continue;if(t>=0){F[nx+t]+=v*wf;sm+=v*wf}t=oE[s];if(t>=0){F[nx+t]+=v*we;sm+=v*we}}}
+if(!md){if(sm<=0)return 0;const iv=1/sm;for(let a=AO2[i+1];a<AO2[i+2];a++)F[nx+AC2[a]]*=iv}}
+let tt=md?IN1:0;for(let a=AO2[n];a<AO2[n+1];a++){const s=AC2[a];B[n*S+s]=md?ac[s]?0:IN1:ac[s];if(ac[s])tt=md?mn(tt,F[n*S+s]):tt+F[n*S+s]}
+if(md?tt>=IN1:tt<=0)return md?IN1:0;
+for(let i=n-1;i>=0;i--){const cu=i*S,nx=(i+1)*S;let sm=0,bf=IN1,be=IN1;const wf=wF[i],we=wE[i];
+for(let a=AO2[i];a<AO2[i+1];a++){const s=AC2[a];let bs=md?IN1:0,t=oF[s];
+if(md){if(t>=0){const nv=wf+B[nx+t];if(nv<bs)bs=nv;const mv=F[cu+s]+nv;if(mv<bf)bf=mv}t=oE[s];if(t>=0){const nv=we+B[nx+t];if(nv<bs)bs=nv;const mv=F[cu+s]+nv;if(mv<be)be=mv}}
+else{if(t>=0)bs+=wf*B[nx+t];t=oE[s];if(t>=0)bs+=we*B[nx+t];sm+=bs}
+B[cu+s]=bs}
+if(md){o1[i]=bf;o2[i]=be}else{if(sm<=0)return 0;const iv=1/sm;for(let a=AO2[i];a<AO2[i+1];a++)B[cu+AC2[a]]*=iv}}
+if(md){if(bp){let s=0;for(let i=0;i<n;i++){const nx=(i+1)*S,tf=oF[s],te=oE[s],cf=tf>=0?wF[i]+B[nx+tf]:IN1,ce=te>=0?wE[i]+B[nx+te]:IN1;if(cf<=ce){bp[i]=1;s=tf}else{bp[i]=0;s=te}}}return tt}
+for(let i=0;i<n;i++){const cu=i*S,nx=(i+1)*S;let f2=0,e2=0;for(let a=AO2[i];a<AO2[i+1];a++){const s=AC2[a],v=F[cu+s];if(!v)continue;let t=oF[s];if(t>=0)f2+=v*wF[i]*B[nx+t];t=oE[s];if(t>=0)e2+=v*wE[i]*B[nx+t]}o1[i]=f2+e2>0?f2/(f2+e2):.5}
+return 1}
+const solve=(p,bd,sb,ST8)=>{
+const{W,H,rows,cols}=p,N=W*H,w0=wk,mx=mxx(W,H);
+const mkA=(cs,n)=>cs.map(c=>{const A=au(c);A.fa=fa(A,n);return A}),rA=mkA(rows,W),cA=mkA(cols,H);
+const wF=FA(mx),wE=FA(mx),pf=FA(mx),cF=FA(mx),cE=FA(mx),mF=FA(mx),mE=FA(mx),bp=I8(mx),cFc=U8(mx),cEc=U8(mx),lc=I8(mx),kc=U8(256);
+let seed=sb;const rnd=()=>{seed=seed*1103515245+12345&2147483647;return seed/2147483647},left=()=>bd-(wk-w0),G=(r,l,i)=>r?l*W+i:i*W+l,LN=f=>{for(let r=1;r>=0;r--){const NL=r?H:W,n=r?W:H;for(let l=0;l<NL;l++)if(f(r,l,n)==0)break}},LN2=f=>{for(let r=1;r>=0;r--){const NL=r?H:W,n=r?W:H;for(let l=0;l<NL;l++)if(f(r,l,n)==0)return}};
+const bl=(A,n,ce,cap)=>{const{S,oF,oE,ac}=A;for(let i=0;i<n;i++){AL[i]=ce[i]!=0?1:0;AE[i]=ce[i]!=1?1:0}AC[0]=0;AO[0]=0;AO[1]=1;for(let i=0;i<n;i++){st++;let nb=AO[i+1];for(let a=AO[i];a<AO[i+1];a++){const s2=AC[a];let t=oF[s2];if(t>=0&&AL[i]&&SN[t]!=st){SN[t]=st;AC[nb++]=t}t=oE[s2];if(t>=0&&AE[i]&&SN[t]!=st){SN[t]=st;AC[nb++]=t}}AO[i+2]=nb;if(nb==AO[i+1])return 0}let any=0;for(let a=AO[n];a<AO[n+1];a++)if(ac[AC[a]])any=1;if(!any)return 0;let tt=1;
+if(cap){F[0]=1;for(let i=0;i<n;i++){const cu=i*S,nx=(i+1)*S;for(let a=AO[i+1];a<AO[i+2];a++)F[nx+AC[a]]=0;for(let a=AO[i];a<AO[i+1];a++){const s=AC[a],v=F[cu+s];let t=oF[s];if(t>=0&&AL[i])F[nx+t]=mn(cap,F[nx+t]+v);t=oE[s];if(t>=0&&AE[i])F[nx+t]=mn(cap,F[nx+t]+v)}}tt=0;for(let a=AO[n];a<AO[n+1];a++){const s=AC[a];B[n*S+s]=ac[s]?1:0;if(ac[s])tt=mn(cap,tt+F[n*S+s])}if(!tt)return 0}
+else for(let a=AO[n];a<AO[n+1];a++)B[n*S+AC[a]]=ac[AC[a]]?1:0;
+for(let i=n-1;i>=0;i--){const cu=i*S,nx=(i+1)*S;wk+=AO[i+1]-AO[i];let cf=0,ce2=0;for(let a=AO[i];a<AO[i+1];a++){const s=AC[a];let ok=0,t=oF[s];if(t>=0&&AL[i]&&B[nx+t]){ok=1;if(!cap||F[cu+s]>0)cf=1}t=oE[s];if(t>=0&&AE[i]&&B[nx+t]){ok=1;if(!cap||F[cu+s]>0)ce2=1}B[cu+s]=ok}cFc[i]=cf;cEc[i]=ce2;if(!cf&&!ce2)return 0}
+return tt}
+const LC=Array.from({length:H+W},()=>new Map());
+const li2=(li,A,n,arr,bs,sr)=>{F2(n,i=>kc[i]=arr[bs+i*sr]+1);const k=String.fromCharCode.apply(null,kc.subarray(0,n)),m=LC[li],h=m.get(k);if(h){wk+=12;cFc.set(h.cf);cEc.set(h.ce);return h.count}F2(n,i=>lc[i]=arr[bs+i*sr]);const ct=bl(A,n,lc,1e5);if(m.size>4000)m.clear();m.set(k,{cf:cFc.slice(0,n),ce:cEc.slice(0,n),count:ct});return ct}
+const pIn=U8(4096),pQ=IA(8192);
+const pq=(gg,sd,info)=>{let qh=0,qt=0;if(sd){for(const li of sd)if(!pIn[li]){pQ[qt++]=li;pIn[li]=1}}else for(let i=0;i<H+W;i++){pQ[qt++]=i;pIn[i]=1}while(qh<qt){const li=pQ[qh++];pIn[li]=0;info?.proc?.push(li);const r=li<H,l=r?li:li-H,n=r?W:H;if(!li2(li,r?rA[l]:cA[l],n,gg,r?l*W:l,r?1:W)){if(info)info.badLine=li;while(qh<qt)pIn[pQ[qh++]]=0;return 0}for(let i=0;i<n;i++){const gi=G(r,l,i);if(gg[gi]<0&&cFc[i]^cEc[i]){const nb=r?H+i:i;gg[gi]=cFc[i];if(info)info.fd=(info.fd|0)+1;if(!pIn[nb]){pQ[qt++]=nb;pIn[nb]=1}}}}return 1}
+const RB=()=>({g:best,bestE}),RG=r=>({g:r,bestE:0}),DF=d=>{for(let i=0;i<N;i++)X[i]=d[i]>=0?d[i]:bel[i]>=.5?1:0};
+const g0=I8(N).fill(-1);if(!pq(g0,null,null))return{g:I8(N),bestE:1e9};
+const fx=g0.slice();let unk=0;for(const v of g0)if(v<0)unk++;if(!unk)return RG(g0);
+let dTo=false;const aA=FA(N);let aI=1;
+const bump=li=>{if(li<0)return;if(li<H){for(let x=0;x<W;x++)aA[li*W+x]+=aI}else{const x=li-H;for(let y=0;y<H;y++)aA[y*W+x]+=aI}aI*=1.04;if(aI>1e7){for(let i=0;i<N;i++)aA[i]*=1e-7;aI*=1e-7}}
+const bel=FA(N).fill(.5);F2(N,i=>{if(fx[i]>=0)bel[i]=fx[i]});if(ST8)bel.set(ST8.b);
+const par=IA(N),cC=IA(N),rO=IA(N);
+const dfs2=(gg,cn,end,gd,nz,dp,mode)=>{
+if(wk>end){dTo=true;return null}
+const tC=(ng,sd)=>{const nc=cn.slice(),i2={proc:[]};if(!pq(ng,sd,i2)){bump(i2.badLine??-1);return-2}for(const li of i2.proc)nc[li]=-1;const r=dfs2(ng,nc,end,gd,nz,dp+1,mode);return r||(dTo?-1:0)};
+while(1){
+for(let i=0;i<N;i++)par[i]=i;
+const find=a=>{while(par[a]!=a){par[a]=par[par[a]];a=par[a]}return a},uni=(a,b)=>{a=find(a);b=find(b);if(a!=b)par[a]=b};
+LN((r,l,n)=>{let f=-1;for(let i=0;i<n;i++){const gi=G(r,l,i);if(gg[gi]<0){if(f<0)f=gi;else uni(f,gi)}}});
+const roots=[];let any=0;
+for(let i=0;i<N;i++)if(gg[i]<0){any=1;const r=find(i);rO[i]=r;if(cC[r]==0)roots.push(r);cC[r]++}
+if(!any)return gg;
+let bRoot=-1,bSz=1/0;for(const r of roots){const s=cC[r];if(s<bSz){bSz=s;bRoot=r}cC[r]=0}
+let bL=-1,bC=1/0,bR=1,bA=-1;
+let dead=0;LN2((r,l,n)=>{let inC=0,la=0;for(let i=0;i<n;i++){const gi=G(r,l,i);if(gg[gi]<0){la+=aA[gi];if(rO[gi]==bRoot)inC=1}}if(!inC)return;const li=r?l:H+l;if(cn[li]<0)cn[li]=li2(li,r?rA[l]:cA[l],n,gg,r?l*W:l,r?1:W);const c=cn[li];if(!c){dead=1;return 0}if(c<bC||c==bC&&la>bA){bC=c;bL=l;bR=r;bA=la}});if(dead)return null;
+if(bL<0)return gg;
+if(bC>192){
+let bi=-1;
+{
+const A2=bR?rA[bL]:cA[bL],nn=bR?W:H,c2=I8(nn);
+for(let i=0;i<nn;i++)c2[i]=gg[G(bR,bL,i)];
+let bs=1/0;
+for(let i=0;i<nn;i++){if(c2[i]>=0)continue;c2[i]=0;const c0=li2(bR?bL:H+bL,A2,nn,c2,0,1);c2[i]=1;const c1=li2(bR?bL:H+bL,A2,nn,c2,0,1);c2[i]=-1;const s=M.log(c0+1)+M.log(c1+1)-mn(3,aA[G(bR,bL,i)]*.02);if(s<bs){bs=s;bi=G(bR,bL,i)}}
+if(bi<0)for(let i=0;i<nn;i++){const gi=G(bR,bL,i);if(gg[gi]<0){bi=gi;break}}
+}
+if(bi<0)return gg;
+const x=bi%W,y=bi/W|0,ord=gd[bi]==1?[1,0]:[0,1];
+for(const v of ord){
+if(wk>end){dTo=true;return null}
+const ng=gg.slice();ng[bi]=v;
+const r=tC(ng,[y,H+x]);if(r==-2){aA[bi]+=aI;continue}if(r)return r==-1?null:r;
+}
+return null;
+}
+const A=bR?rA[bL]:cA[bL],n=bR?W:H,ce=I8(n);
+for(let i=0;i<n;i++)ce[i]=gg[G(bR,bL,i)];
+if(!bl(A,n,ce,0))return null;
+const{S,oF,oE,ac}=A,Bb=B.slice(0,(n+1)*S),pl2=[],cu2=I8(n),loA=[];
+for(let i=0;i<n;i++){const b=mn(.999,mxx(.001,bel[G(bR,bL,i)]));loA.push(M.log(b/(1-b)))}
+const gen=(i,s)=>{
+if(pl2.length>=192)return;
+if(i==n){if(ac[s])pl2.push(cu2.slice());return}
+const c=ce[i],gi=G(bR,bL,i),lo=loA[i],op=[];
+let t=oF[s];if(t>=0&&c!=0&&Bb[(i+1)*S+t])op.push([1,t,lo+(gd[gi]==1?1.2:0)]);
+t=oE[s];if(t>=0&&c!=1&&Bb[(i+1)*S+t])op.push([0,t,-lo+(gd[gi]==0?1.2:0)]);
+op.sort((a,b2)=>b2[2]-a[2]);
+for(const[v,t2]of op){cu2[i]=v;gen(i+1,t2);if(pl2.length>=192)return}
+};gen(0,0);
+const sc2=pl2.map(pl=>{let sc=0;for(let i=0;i<n;i++){sc+=pl[i]?loA[i]:-loA[i];if(pl[i]==gd[G(bR,bL,i)])sc+=1.2}return[sc+nz*rnd(),pl]}).sort((a,b)=>b[0]-a[0]);
+for(const[,pl]of sc2){
+if(wk>end){dTo=true;return null}
+const ng=gg.slice(),sd=[];
+for(let i=0;i<n;i++){const gi=G(bR,bL,i);if(ng[gi]<0)ng[gi]=pl[i];sd.push(bR?H+i:i)}
+const r=tC(ng,sd);if(r==-2)continue;if(r)return r==-1?null:r;
+}
+return null;
+}
+}
+const exF=(gg,bad,rd)=>{
+const fc2=i=>{if(fx[i]<0)gg[i]=-1},nb=()=>{const ad=[];F2(N,i=>{if(gg[i]<0){const x=i%W,y=i/W|0;if(x>0)ad.push(i-1);if(x<W-1)ad.push(i+1);if(y>0)ad.push(i-W);if(y<H-1)ad.push(i+W)}});for(const i of ad)fc2(i)},lw=k=>LN((r,l,n)=>{let c=0;for(let i=0;i<n;i++)if(gg[G(r,l,i)]<0)c++;if(c>=k)for(let i=0;i<n;i++)fc2(G(r,l,i))});
+if(bad<0){if(rd%2==0)nb();else lw(rd>=3?2:3);return}
+const r=bad<H,l=r?bad:bad-H,n=r?W:H,ce=[];
+for(let i=0;i<n;i++){ce.push(G(r,l,i));fc2(G(r,l,i))}
+if(rd==1||rd>=4)nb();else if(rd==2)lw(3);
+else if(rd==3)for(const i of ce){const x=i%W,y=i/W|0;if(r)F2(H,yy=>fc2(yy*W+x));else F2(W,xx=>fc2(y*W+xx))}
+};
+const FC=g=>{let c=0;for(const v of g)if(v<0)c++;return c};
+const rD=(gg,sl,gd,nz,mode)=>{
+const end=wk+sl;let cs=mxx(3e6,sl/6),rd=0,ch=0;
+while(wk<end&&rd<10){
+const tg=gg.slice(),info={};
+if(!pq(tg,null,info)){exF(gg,info.badLine??-1,rd++);if(FC(gg)>3600)return null;continue}
+dTo=false;const cn=FA(H+W).fill(-1);
+const r=dfs2(tg,cn,mn(end,wk+cs),gd,nz+ch*.8,0,(mode??0)^(ch%2));
+if(r)return r;
+if(dTo){ch++;cs*=1.6;continue}
+exF(gg,-1,rd++);if(FC(gg)>3600)return null;
+}
+dTo=wk>=end;return null;
+}
+if(!ST8&&unk<=60){const gd=I8(N);for(let i=0;i<N;i++)gd[i]=fx[i]>=0?fx[i]:0;const r=rD(g0.slice(),bd,gd,0);if(r)return RG(r)}
+const X=I8(N);let best=null,bestE=1/0;
+const energy=Xx=>{let E=0;LN((r,l,n)=>{for(let i=0;i<n;i++){const v=Xx[G(r,l,i)];cF[i]=1-v;cE[i]=v}E+=dp(r?rA[l]:cA[l],n,1,cF,cE,mF,mE,null)});return E}
+const cons=Xx=>{const E=energy(Xx);if(E<bestE){bestE=E;best=Xx.slice()}return E}
+if(ST8){best=ST8.B.slice();bestE=ST8.E;if(ST8.A){aA.set(ST8.A);aI=ST8.I??1}}
+const rM=FA(N).fill(.5),cM=FA(N).fill(.5);
+F2(N,i=>{if(fx[i]>=0)rM[i]=cM[i]=fx[i]});
+let bI=0;
+const bpR=(mI2,eW,mk,ref)=>{
+let stale=0,lE=1/0,lC=0;
+for(let it=0;it<mI2&&wk<eW;it++){
+bI++;const DP=bI<20?.25:.45;
+LN((r,l,n)=>{const msg=r?rM:cM,oth=r?cM:rM;
+for(let i=0;i<n;i++){const gi=G(r,l,i);if(mk[gi]>=0){wF[i]=mk[gi]?1:0;wE[i]=mk[gi]?0:1}else{wF[i]=oth[gi];wE[i]=1-oth[gi]}}
+if(!dp(r?rA[l]:cA[l],n,0,wF,wE,pf))return 0;
+for(let i=0;i<n;i++){const gi=G(r,l,i);if(mk[gi]>=0)continue;const mf=pf[i]/mxx(wF[i],1e-9),me=(1-pf[i])/mxx(wE[i],1e-9);let nm=mf/(mf+me);nm=mn(1-1e-4,mxx(1e-4,nm));msg[gi]=(1-DP)*nm+DP*msg[gi]}
+});
+const rho=ref&&best?.03+.22*(it/mI2):0;let cf=0;for(let i=0;i<N;i++){if(mk[i]>=0){bel[i]=mk[i];continue}if(rho){rM[i]=rM[i]*(1-rho)+rho*best[i];cM[i]=cM[i]*(1-rho)+rho*best[i]}const a=rM[i]*cM[i],b=(1-rM[i])*(1-cM[i]);bel[i]=a/(a+b);cf+=M.abs(bel[i]-.5)}cf/=N;
+if(it%3==2||it==mI2-1){
+DF(mk);
+const E=cons(X);if(E==0)return 1;
+if(E>=lE)stale++;else stale=0;lE=E;
+if(stale>=8&&M.abs(cf-lC)<.004&&bI>40)break;lC=cf;
+}
+}
+return !bestE;
+}
+if(!ST8)bpR(180,w0+bd*.30,fx);
+if(!bestE)return RB();
+let dBail=false;
+const decm=dE=>{
+const dec=fx.slice();let bS=100,bail=0;
+while(wk<dE&&!bail){
+const ord=[];F2(N,i=>{if(dec[i]<0)ord.push(i)});
+if(!ord.length)break;
+ord.sort((a,b)=>M.abs(bel[b]-.5)-M.abs(bel[a]-.5));
+const bt=ord.slice(0,bS),tr=dec.slice(),sd=[];
+for(const i of bt){tr[i]=bel[i]>=.5?1:0;sd.push(i/W|0,H+i%W)}
+if(pq(tr,sd,null)){dec.set(tr);bS=mn(160,bS*2);bpR(5,dE,dec);if(!bestE)break}
+else if(bS>1)bS=mxx(1,bS>>1);
+else{const i=bt[0],tr2=dec.slice();tr2[i]=bel[i]>=.5?0:1;if(pq(tr2,[i/W|0,H+i%W],null)){dec.set(tr2);bS=60;bpR(5,dE,dec);if(!bestE)break}else bail=1}
+}
+DF(dec);
+cons(X);dBail=bail;return dec;
+}
+if(!ST8){
+const dec=decm(w0+bd*.50);
+if(!bestE)return RB();
+DF(dec);
+const gd=X.slice();let du=0;for(const v of dec)if(v<0)du++;
+const r=rD(dec.slice(),mn(bd*(dBail?.10:.30),mxx(0,w0+bd*.55-wk)),gd,.3,1);
+if(r)return RG(r);
+}
+const rD2=FA(H),cD2=FA(W),rMF=FA(N),rME=FA(N),cMF=FA(N),cME=FA(N),rBp=I8(N),cBp=I8(N);
+const lMc=(r,l)=>{const n=r?W:H;for(let i=0;i<n;i++){const v=X[G(r,l,i)];cF[i]=1-v;cE[i]=v}const d=dp(r?rA[l]:cA[l],n,1,cF,cE,mF,mE,bp);if(r)rD2[l]=d;else cD2[l]=d;for(let i=0;i<n;i++){const gi=G(r,l,i);if(r){rMF[gi]=mF[i];rME[gi]=mE[i];rBp[gi]=bp[i]}else{cMF[gi]=mF[i];cME[gi]=mE[i];cBp[gi]=bp[i]}}}
+const rA2=()=>{for(let y=0;y<H;y++)lMc(1,y);for(let x=0;x<W;x++)lMc(0,x);let E=0;for(const v of rD2)E+=v;for(const v of cD2)E+=v;return E}
+const fD=i=>{const x=i%W,y=i/W|0,v=X[i],rn=mn((v?rMF[i]:rME[i])+1,(v?rME[i]:rMF[i])-1),cn=mn((v?cMF[i]:cME[i])+1,(v?cME[i]:cMF[i])-1);return rn-rD2[y]+cn-cD2[x]}
+if(!bestE)return RB();
+if(bestE<=15){for(const lv of[4,3]){if(left()<=bd*.1)break;const gg=bF(lv,best.slice()),r=rD(gg,bd*.22,best.slice(),.2,1);if(r)return RG(r)}}
+if(bestE>35&&left()>bd*.25){
+bpR(70,wk+bd*.07,fx,true);
+if(!bestE)return RB();
+const dec2=decm(wk+bd*.06);
+if(!bestE)return RB();
+DF(dec2);
+const r2=rD(dec2.slice(),mn(bd*.08,left()*.4),X.slice(),.6,1);
+if(r2)return RG(r2);
+if(!bestE)return RB();
+}
+const fDfs=(eW,inc)=>{
+if(!bestE)return 1;
+X.set(inc?inc.g:best);let E=rA2();const E0=E,flipped=new Set(),vis=new Set();
+const lN=(i,r)=>{const v=X[i];return r?mn((v?rMF[i]:rME[i])+1,(v?rME[i]:rMF[i])-1):mn((v?cMF[i]:cME[i])+1,(v?cME[i]:cMF[i])-1)};
+let fn=0;
+const rec=(dp,Ec)=>{
+if(!Ec){best=X.slice();bestE=0;return 1}
+if(wk>eW||dp>=60||Ec>E0+(E0<=12?14:8))return 0;
+const cm=[],cv2=new Float64Array(N).fill(1/0),dm=E0<=12?3:2;
+LN((r,l,n)=>{const DD=r?rD2:cD2;if(DD[l]>0)for(let i2=0;i2<n;i2++){const i=G(r,l,i2);if(fx[i]<0&&!flipped.has(i)&&cv2[i]==1/0){const d=fD(i);if(lN(i,r)<=DD[l]+1&&d<=dm||d<0){cm.push(i);cv2[i]=d+fn*rnd()}}}});
+const cd=cm.sort((a,b)=>cv2[a]-cv2[b]||M.abs(bel[a]-.5)-M.abs(bel[b]-.5)).slice(0,E0<=12?32:24).map(i=>[i,fD(i)]);
+for(const[i,d]of cd){
+if(wk>eW)return 0;
+X[i]^=1;flipped.add(i);
+const k=[...flipped].sort((a,b)=>a-b).join(',');
+if(!vis.has(k)){vis.add(k);lMc(1,i/W|0);lMc(0,i%W);if(rec(dp+1,Ec+d))return 1}
+X[i]^=1;flipped.delete(i);lMc(1,i/W|0);lMc(0,i%W);
+}
+return 0;
+}
+for(const nz of[0,.7,1.5,3,5]){if(wk>eW)break;fn=nz;X.set(inc?inc.g:best);E=rA2();flipped.clear();vis.clear();if(rec(0,E))return 1}
+return 0;
+}
+if(bestE<=60&&left()>0){
+fDfs(mn(w0+bd,wk+bd*(bestE<=12?.22:.12)),null);if(!bestE)return RB()
+}
+function bF(lv,gd){
+X.set(gd);rA2();
+const gg=I8(N),sus=U8(N);
+F2(N,i=>sus[i]=rBp[i]!=gd[i]||cBp[i]!=gd[i]?1:0);
+const d=[3,3,6,6,9,12,0,0][lv]??4,iR=U8(H),iC=U8(W);
+const BA=[iC,iR],BD=[cD2,rD2],BB=[cBp,rBp],BN=[W,H];
+LN((r,l,n)=>{if(BD[r][l]>0){for(let yy=mxx(0,l-d);yy<=mn(BN[r]-1,l+d);yy++)BA[r][yy]=1;for(let i=0;i<n;i++)if(BB[r][G(r,l,i)]!=gd[G(r,l,i)])for(let xx=mxx(0,i-d);xx<=mn(BN[1-r]-1,i+d);xx++)BA[1-r][xx]=1}});
+if(lv==8){
+iR.fill(0);iC.fill(0);const ss=[];for(let i=0;i<N;i++)if(sus[i])ss.push(i);
+const c=ss.length?ss[rnd()*ss.length|0]:rnd()*N|0,cx=c%W,cy=c/W|0,dd=6+(rnd()*7|0);
+for(let yy=mxx(0,cy-dd);yy<=mn(H-1,cy+dd);yy++)iR[yy]=1;
+for(let xx=mxx(0,cx-dd);xx<=mn(W-1,cx+dd);xx++)iC[xx]=1;
+}
+for(let i=0;i<N;i++){
+const x=i%W,y=i/W|0;if(fx[i]>=0){gg[i]=fx[i];continue}
+let fr=lv==7||(lv%2?iR[y]||iC[x]:iR[y]&&iC[x])||lv<6&&sus[i]||lv==5&&M.abs(bel[i]-.5)<.4;
+if(lv==6)fr=!((bel[i]>.985||bel[i]<.015)&&(bel[i]>.5?1:0)==gd[i]);
+gg[i]=fr?-1:gd[i];
+}
+return gg;
+}
+const att=bestE<=15?[[1,0],[2,.4],[5,.6],[3,.4],[4,.6],[1,2],[8,.3],[5,3],[6,.6],[3,3],[8,2],[7,.6],[7,3]]:[[0,0],[1,0],[8,.3],[2,.4],[3,.4],[8,1],[1,2],[4,.6],[5,.6],[8,2],[3,3],[6,.6],[5,3],[8,3],[7,.6],[7,3]];
+let aI2=ST8?ST8.a:0;const a0=aI2;
+while(left()>0&&bestE>0){
+const[lv,nz]=att[mn(aI2,att.length-1)];aI2++;
+const gd=best.slice(),gg=bF(lv,gd),sl=mn(left(),mxx(4e6,bd*.22*1.5**(aI2-a0-1)));
+const r=rD(gg,sl,gd,nz,aI2%2);
+if(r)return RG(r);
+if(aI2%3==0&&left()>0){
+seed=seed*2654435761>>>0;
+if(!bestE)return RB();
+if(!bestE)return RB();
+if(bestE<=60){fDfs(mn(w0+bd,wk+bd*.06),null);if(!bestE)return RB()}
+}
+if(aI2-a0>att.length+8)break;
+}
+return{g:best,bestE,state:{b:bel.slice(),B:best.slice(),E:bestE,a:aI2,s:seed,A:aA.slice(),I:aI}};
+}
+const ids=RD(IN).sort().filter(id=>ST(J(IN,id)).isDirectory()),pz=ids.map(id=>({id,p:ps(RF(J(IN,id,'puzzle.txt'),'utf8'))})),TW=4.6e8;let solved=0;
+const rO=(q,bd,sb,st)=>{const r=solve(q.p,bd,sb,st);q.r=r;q.ok=!r.bestE;return q.ok};
+for(const q of pz){const N=q.p.W*q.p.H;if(rO(q,N<1000?4e6:N<2500?3e7:7e7,1234567+N*97+q.p.W*131+q.p.H*17))solved++}
+for(let rd=2;rd<=6;rd++){
+const un=pz.filter(q=>!q.ok);if(!un.length)break;
+const pool=mxx(0,TW-wk);if(pool<4e6)break;
+const each=mn(9e7,pool/un.length);
+for(const q of un){if(TW-wk<2e6)break;if(rO(q,each,987654321+rd*7919+q.p.W*31+q.p.H*57,q.r.state))solved++}
+}
+for(const q of pz){MD(J(OUT,q.id),{recursive:true});const ls=[];for(let y=0;y<q.p.H;y++){let t='';for(let x=0;x<q.p.W;x++)t+=q.r.g[y*q.p.W+x]?'#':'.';ls.push(t)}WF(J(OUT,q.id,'solution.txt'),ls.join('\n')+'\n')}
